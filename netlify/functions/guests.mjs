@@ -39,10 +39,11 @@ export default async (req) => {
       .map((i) => ({ cat: String(i?.cat), text: String(i?.text || "").trim().slice(0, 80) }))
       .filter((i) => CATS.includes(i.cat) && i.text)
       .slice(0, 20);
+    const count = Math.min(20, Math.max(1, parseInt(body.count) || 1));
     const companions = String(body.companions || "").trim().slice(0, 100);
     if (!name) return json({ error: "Name required" }, 400);
     if (list.length >= 300) return json({ error: "List full" }, 400);
-    list.push({ id: crypto.randomUUID(), name, companions, items, owner: owner(req) });
+    list.push({ id: crypto.randomUUID(), name, count, companions, items, owner: owner(req) });
     await store.setJSON("list", list);
     return json(view(list, owner(req)));
   }

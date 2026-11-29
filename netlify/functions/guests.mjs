@@ -2,6 +2,8 @@ import { getStore } from "@netlify/blobs";
 
 export const config = { path: "/api/guests" };
 
+// Fixed password for "Download list". Change it here (or set ADMIN_PASSWORD in Netlify).
+const DOWNLOAD_PASSWORD = "Church2026Xmas";
 const CATS = ["food", "sweets", "drinks", "supplies"];
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
@@ -18,6 +20,14 @@ export default async (req) => {
 
   if (req.method === "GET") return json(view(list, owner(req)));
 
+  if (req.method === "POST" && new URL(req.url).searchParams.get("action") === "verify") {
+    const body = await req.json().catch(() => ({}));
+    const secret = process.env.ADMIN_PASSWORD || DOWNLOAD_PASSWORD;
+    if (String(body.password || "") === secret) return json({ ok: true });
+    await new Promise((r) => setTimeout(r, 600)); // slow down guessing
+    return json({ error: "Wrong password" }, 401);
+  }
+
   if (req.method === "POST") {
     const body = await req.json().catch(() => ({}));
     const name = String(body.name || "").trim().slice(0, 60);
@@ -25,9 +35,10 @@ export default async (req) => {
       .map((i) => ({ cat: String(i?.cat), text: String(i?.text || "").trim().slice(0, 80) }))
       .filter((i) => CATS.includes(i.cat) && i.text)
       .slice(0, 20);
+    const companions = String(body.companions || "").trim().slice(0, 100);
     if (!name) return json({ error: "Name required" }, 400);
     if (list.length >= 300) return json({ error: "List full" }, 400);
-    list.push({ id: crypto.randomUUID(), name, items, owner: owner(req) });
+    list.push({ id: crypto.randomUUID(), name, companions, items, owner: owner(req) });
     await store.setJSON("list", list);
     return json(view(list, owner(req)));
   }

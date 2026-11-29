@@ -78,6 +78,7 @@ h2.title{font-family:var(--serif);color:var(--green);font-size:30px;margin:4px 0
 .table{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,.06)}
 .row{display:grid;grid-template-columns:40px 1fr 44px;gap:12px;align-items:center;padding:14px 18px;border-top:1px solid var(--line);font-size:14px}
 .row.head{background:#f3ebde;border:0;font-size:10px;font-weight:700;letter-spacing:.1em;color:#5b5d55;text-transform:uppercase;padding:12px 18px}
+.nm small{display:block;font-weight:400;color:var(--muted);font-size:12px;margin-top:2px}
 .row .n{color:var(--muted);font-size:12px} .row .nm{font-weight:600}
 .badge{display:inline-block;font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:1px}
 .b-cups{background:#dcebf6;color:#2f6f9f} .b-plates{background:#ebe2f4;color:#7a5a9c} .b-spoons{background:#e6eaec;color:#51606a}
@@ -114,7 +115,7 @@ footer{margin-top:50px;border-top:1px solid var(--line);padding:22px 0 50px;disp
 <body>
 <!-- Netlify Forms: every sign-up is also recorded in the Netlify dashboard (Forms tab) -->
 <form name="signup" data-netlify="true" hidden>
-  <input name="name"><input name="items">
+  <input name="name"><input name="companions"><input name="items">
 </form>
 <header class="hero">
   <div class="wrap">
@@ -138,6 +139,8 @@ footer{margin-top:50px;border-top:1px solid var(--line);padding:22px 0 50px;disp
         <p class="sub">Check the table below to see what's already covered.</p>
         <label for="name">Your name</label>
         <input type="text" id="name" maxlength="60" placeholder="e.g. Ana Novak" required>
+        <label for="with">Coming with <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
+        <input type="text" id="with" maxlength="100" placeholder="e.g. My wife Maria and kids Luka & Ana">
         <div class="lbl">What are you bringing? <span>(optional)</span></div>
         <div class="kinds" id="kinds">
           <button type="button" class="kind" data-cat="food" style="--c:var(--food)" aria-pressed="true"><i></i>Food</button>
@@ -160,7 +163,7 @@ footer{margin-top:50px;border-top:1px solid var(--line);padding:22px 0 50px;disp
 
 <main class="wrap">
   <div class="stats">
-    <div class="stat"><div class="ic" style="background:#e1efe8">👥</div><div><b id="s1">0</b><span>guests coming</span></div></div>
+    <div class="stat"><div class="ic" style="background:#e1efe8">👥</div><div><b id="s1">0</b><span>sign-ups</span></div></div>
     <div class="stat"><div class="ic" style="background:#f8dcd8">🍽️</div><div><b id="s2">0</b><span>items on the table</span></div></div>
   </div>
 
@@ -224,6 +227,7 @@ function itemsOf(g) {
 function render() {
   let total = 0;
   $("s1").textContent = guests.length;
+  $("dl").hidden = useLocal;
   const t = $("table"); t.replaceChildren();
   const head = el("div", "row head");
   head.append(el("span", "", "#"), el("span", "", "Name"), el("span"));
@@ -237,7 +241,9 @@ function render() {
       x = el("button", "x", "✕"); x.setAttribute("aria-label", "Remove " + g.name);
       x.onclick = async () => { if (confirm("Remove " + g.name + " from the list?")) { await remove(g.id); render(); } };
     } else x = el("span");
-    r.append(el("span", "n", i + 1), el("span", "nm", g.name), x);
+    const nm = el("span", "nm", g.name);
+    if (g.companions) nm.append(el("small", "", "with " + g.companions));
+    r.append(el("span", "n", i + 1), nm, x);
     t.append(r);
     itemsOf(g).forEach(it => { total++; (byCat[CATS[it.cat] ? it.cat : "food"]).push({text: it.text, from: g.name}); });
   });
@@ -280,27 +286,34 @@ $("addItem").onclick = addPending;
 $("dish").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); addPending(); } };
 $("form").onsubmit = async e => {
   e.preventDefault();
-  const name = $("name").value.trim();
+  const name = $("name").value.trim(), companions = $("with").value.trim();
   if (!name) { $("err").textContent = "Please enter your name."; return; }
   addPending(); // include anything typed but not yet added
   $("err").textContent = ""; $("go").disabled = true;
   const sent = pending.slice();
-  await add({name, items: pending});
-  record(name, sent);
+  await add({name, items: pending, companions});
+  record(name, sent, companions);
   $("go").disabled = false; $("form").reset(); pending = []; renderPending();
   render(); $("guests").scrollIntoView();
 };
 // copy of each sign-up goes to Netlify Forms (visible in the Netlify dashboard); failures are ignored
-function record(name, items) {
+function record(name, items, companions) {
   try {
-    const body = new URLSearchParams({"form-name": "signup", name, items: items.map(i => (CATS[i.cat] || i.cat) + ": " + i.text).join("; ")});
+    const body = new URLSearchParams({"form-name": "signup", name, companions, items: items.map(i => (CATS[i.cat] || i.cat) + ": " + i.text).join("; ")});
     fetch("/", {method: "POST", headers: {"content-type": "application/x-www-form-urlencoded"}, body}).catch(() => {});
   } catch {}
 }
-$("dl").onclick = () => {
+$("dl").onclick = async () => {
+  const password = prompt("Enter the password to download the list:");
+  if (!password) return;
+  try {
+    const r = await fetch(API + "?action=verify", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({password})});
+    if (r.status === 503) { alert("No password is set yet. Add ADMIN_PASSWORD in Netlify (Site configuration → Environment variables) and redeploy."); return; }
+    if (!r.ok) { alert("Wrong password."); return; }
+  } catch { alert("Could not check the password. Try again."); return; }
   const q = v => '"' + String(v).replace(/"/g, '""') + '"';
-  const rows = [["Name", "Category", "Item"]];
-  guests.forEach(g => { const its = itemsOf(g); if (!its.length) rows.push([g.name, "", ""]); its.forEach(it => rows.push([g.name, CATS[it.cat] || "Food", it.text])); });
+  const rows = [["Name", "Coming with", "Category", "Item"]];
+  guests.forEach(g => { const its = itemsOf(g); if (!its.length) rows.push([g.name, g.companions || "", "", ""]); its.forEach(it => rows.push([g.name, g.companions || "", CATS[it.cat] || "Food", it.text])); });
   const blob = new Blob(["\ufeff" + rows.map(r => r.map(q).join(",")).join("\r\n")], {type: "text/csv;charset=utf-8"});
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "christmas-gathering-list.csv";
   document.body.append(a); a.click(); a.remove();

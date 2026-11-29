@@ -20,12 +20,16 @@ export default async (req) => {
 
   if (req.method === "GET") return json(view(list, owner(req)));
 
-  if (req.method === "POST" && new URL(req.url).searchParams.get("action") === "verify") {
+  const action = new URL(req.url).searchParams.get("action");
+  if (req.method === "POST" && (action === "verify" || action === "clear")) {
     const body = await req.json().catch(() => ({}));
     const secret = process.env.ADMIN_PASSWORD || DOWNLOAD_PASSWORD;
-    if (String(body.password || "") === secret) return json({ ok: true });
-    await new Promise((r) => setTimeout(r, 600)); // slow down guessing
-    return json({ error: "Wrong password" }, 401);
+    if (String(body.password || "") !== secret) {
+      await new Promise((r) => setTimeout(r, 600)); // slow down guessing
+      return json({ error: "Wrong password" }, 401);
+    }
+    if (action === "clear") await store.setJSON("list", []);
+    return json({ ok: true });
   }
 
   if (req.method === "POST") {

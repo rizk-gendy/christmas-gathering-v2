@@ -172,6 +172,7 @@ footer{margin-top:50px;border-top:1px solid var(--line);padding:22px 0 50px;disp
     <h2 class="title">Who's coming</h2>
     <div class="table" id="table"></div>
     <button type="button" class="dl" id="dl">⬇ Download list (CSV)</button>
+    <button type="button" class="dl" id="clr" style="margin-left:8px;color:var(--red)">Clear all (admin)</button>
   </section>
 
   <section id="menu">
@@ -227,7 +228,7 @@ function itemsOf(g) {
 function render() {
   let total = 0;
   $("s1").textContent = guests.length;
-  $("dl").hidden = useLocal;
+  $("dl").hidden = useLocal; $("clr").hidden = useLocal;
   const t = $("table"); t.replaceChildren();
   const head = el("div", "row head");
   head.append(el("span", "", "#"), el("span", "", "Name"), el("span"));
@@ -303,6 +304,16 @@ function record(name, items, companions) {
     fetch("/", {method: "POST", headers: {"content-type": "application/x-www-form-urlencoded"}, body}).catch(() => {});
   } catch {}
 }
+$("clr").onclick = async () => {
+  const password = prompt("Admin password to delete the whole list:");
+  if (!password) return;
+  if (!confirm("Delete EVERYONE from the list? This cannot be undone.")) return;
+  try {
+    const r = await fetch(API + "?action=clear", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({password})});
+    if (!r.ok) { alert("Wrong password."); return; }
+    await load();
+  } catch { alert("Could not clear the list. Try again."); }
+};
 $("dl").onclick = async () => {
   const password = prompt("Enter the password to download the list:");
   if (!password) return;

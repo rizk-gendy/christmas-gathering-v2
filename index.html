@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Church Christmas Gathering</title>
+<meta name="description" content="Join our church family for a Christmas fellowship meal — add your name and what you'll bring.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23e0b23c' d='M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green:#1b3d2f; --green-2:#264d3c; --cream:#f6f1ea; --card:#fff; --red:#b23a2e;
+  --gold:#d9a93a; --ink:#1d2b24; --muted:#6b6f68; --line:#e8e1d6;
+  --food:#1f5c46; --sweets:#b23a2e; --drinks:#c9a227; --supplies:#2f6f9f;
+  --serif:'Fraunces',Georgia,serif; --sans:'Inter',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);background:var(--cream);color:var(--ink);line-height:1.5}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+button,input{font:inherit}
+.hero{background:var(--green);color:#fff;padding-bottom:90px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;right:-60px;top:-70px;width:320px;height:320px;pointer-events:none;opacity:.06;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' stroke='%23fff' stroke-width='3' stroke-linecap='round' fill='none'%3E%3Cpath d='M50 6v88M12 28l76 44M12 72l76-44M50 20l-9-8M50 20l9-8M50 80l-9 8M50 80l9 8'/%3E%3C/svg%3E") center/contain no-repeat}
+nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+.brand{line-height:1.25;display:flex;gap:10px;align-items:center;font-weight:600;font-size:14px}
+.brand svg{width:18px;height:18px;fill:none;stroke:var(--gold);stroke-width:2}
+.pill-link{white-space:nowrap;flex:none;border:1px solid rgba(255,255,255,.3);color:#fff;text-decoration:none;font-size:13px;font-weight:500;padding:8px 14px;border-radius:99px}
+.pill-link:hover{background:rgba(255,255,255,.1)}
+.hero-grid{display:grid;grid-template-columns:1fr 400px;gap:56px;align-items:start;padding-top:36px}
+.tag{display:inline-block;background:rgba(217,169,58,.2);color:var(--gold);font-size:11px;font-weight:700;letter-spacing:.1em;padding:5px 12px;border-radius:99px;text-transform:uppercase}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(44px,7vw,58px);line-height:1.02;margin:20px 0;letter-spacing:-.02em}
+.lede{color:#d6e0da;max-width:420px;font-size:15px}
+.facts{display:flex;gap:12px;margin-top:26px;flex-wrap:wrap}
+.fact:last-child{flex:1 1 220px}
+.fact{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:10px 14px;min-width:110px}
+.fact small{display:block;font-size:10px;letter-spacing:.1em;color:#a9bdb2;text-transform:uppercase}
+.fact b{font-size:13px}
+.form{background:#fff;color:var(--ink);border-radius:18px;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.form h2{font-family:var(--serif);color:var(--green);font-size:22px}
+.form .sub{font-size:13px;color:var(--muted);margin-bottom:14px}
+label,.lbl{display:block;font-size:12px;font-weight:600;margin:12px 0 6px}
+.lbl span{font-weight:400;color:var(--muted)}
+input[type=text]{width:100%;border:1px solid var(--line);background:#faf7f2;border-radius:10px;padding:10px 12px;font-size:14px}
+input:focus{outline:2px solid var(--green);outline-offset:1px}
+.kinds{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.kind i{width:7px;height:7px;border-radius:50%;background:var(--c);flex:none}
+.kind[aria-pressed=true] i{box-shadow:0 0 0 1px rgba(255,255,255,.5)}
+.addrow{display:flex;gap:8px;margin-top:10px}
+.addrow input{flex:1;min-width:0}
+.addbtn{border:0;background:var(--green);color:#fff;border-radius:10px;padding:0 16px;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap}
+.addbtn:hover{filter:brightness(1.15)}
+.pending{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#f3ebde;border-radius:99px;padding:4px 6px 4px 10px;font-size:12px;font-weight:500}
+.chip i{width:7px;height:7px;border-radius:50%;background:var(--c)}
+.chip button{border:0;background:#e4d8c4;border-radius:50%;width:18px;height:18px;line-height:1;cursor:pointer;color:#5b4a2a;font-size:11px}
+.cat{margin-bottom:22px} .cat:last-child{margin-bottom:0}
+.cat h3{display:flex;align-items:center;gap:10px;font-family:var(--serif);color:var(--green);font-size:20px}
+.cat h3 i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.cat h3 small{font-family:var(--sans);font-size:11px;color:#555;font-weight:600}
+.cat h3::after{content:"";flex:1;height:1px;background:var(--line)}
+.kind{font-size:12.5px!important;padding:10px 2px!important}
+.kind{border:1px solid var(--line);background:#faf7f2;border-radius:10px;padding:9px 4px;font-size:13px;font-weight:500;cursor:pointer;display:flex;gap:6px;align-items:center;justify-content:center}
+.kind[aria-pressed=true]{background:var(--green);color:#fff;border-color:var(--green)}
+.hint{font-size:11px;color:var(--muted);margin-top:6px}
+.go{width:100%;margin-top:16px;background:var(--red);color:#fff;border:0;border-radius:10px;padding:13px;font-weight:600;font-size:14px;cursor:pointer;box-shadow:0 6px 16px rgba(178,58,46,.35)}
+.go:hover{filter:brightness(1.08)} .go:disabled{opacity:.6;cursor:wait}
+.err{color:var(--red);font-size:12px;margin-top:8px;min-height:1em}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:-34px;position:relative}
+.stat{background:#fff;border-radius:14px;padding:16px 18px;display:flex;gap:12px;align-items:center;box-shadow:0 4px 16px rgba(0,0,0,.06)}
+.ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-size:17px}
+.stat b{font-family:var(--serif);font-size:26px;display:block;line-height:1}
+.stat span{font-size:12px;color:var(--muted)}
+section{padding-top:52px}
+.eyebrow{color:var(--red);font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+h2.title{font-family:var(--serif);color:var(--green);font-size:30px;margin:4px 0 18px}
+.table{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,.06)}
+.row{display:grid;grid-template-columns:40px 1fr 44px;gap:12px;align-items:center;padding:14px 18px;border-top:1px solid var(--line);font-size:14px}
+.row.head{background:#f3ebde;border:0;font-size:10px;font-weight:700;letter-spacing:.1em;color:#5b5d55;text-transform:uppercase;padding:12px 18px}
+.row .n{color:var(--muted);font-size:12px} .row .nm{font-weight:600}
+.badge{display:inline-block;font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:1px}
+.b-cups{background:#dcebf6;color:#2f6f9f} .b-plates{background:#ebe2f4;color:#7a5a9c} .b-spoons{background:#e6eaec;color:#51606a}
+.b-food{background:#e1efe8;color:var(--food)} .b-sweets{background:#f8dcd8;color:var(--sweets)} .b-drinks{background:#f8ecc4;color:#8a6d10}
+.deciding{color:#8a6d10}
+.x{width:30px;height:30px;border:1px solid var(--line);background:#fff;border-radius:8px;cursor:pointer;color:var(--muted)}
+.x:hover{background:#fbeceb;color:var(--red)}
+.dl{margin-top:12px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;font-size:13px;font-weight:600;color:var(--green);cursor:pointer}
+.dl:hover{background:#f3ebde}
+.empty{padding:28px;text-align:center;color:var(--muted);font-size:14px}
+.board{background:#6b3a26;border-radius:22px;padding:12px;box-shadow:0 20px 40px rgba(0,0,0,.18)}
+.board .in{background:var(--red);border-radius:14px;padding:10px}
+.board .cloth{background:var(--cream);border-radius:8px;padding:26px 28px;border:1px dashed #e7cfc9}
+.plates{display:flex;flex-wrap:wrap;gap:28px;justify-content:center;padding:10px 0}
+.dish{text-align:center;max-width:140px}
+.plate{width:96px;height:96px;margin:0 auto 8px;border-radius:50%;background:#fff;box-shadow:0 0 0 7px #efe9de,0 0 0 8px #e3dbcc,0 6px 14px rgba(0,0,0,.1);display:grid;place-items:center;padding:8px;font-family:var(--serif);font-weight:600;color:var(--green);font-size:13px;line-height:1.2;overflow:hidden;word-break:break-word}
+.dish small{font-size:11px;color:#555;font-weight:500;display:block;margin-top:14px}
+.note{display:block;font-size:11px;color:#555;margin-top:2px}
+.none{text-align:center;color:var(--muted);font-size:13px;padding:14px 0}
+footer{margin-top:50px;border-top:1px solid var(--line);padding:22px 0 50px;display:flex;justify-content:center;gap:12px;flex-wrap:wrap;font-size:12px;color:#555}
+@media(max-width:760px){
+  .wrap{padding:0 14px}
+  .hero-grid{grid-template-columns:1fr;gap:28px}
+  .stats{grid-template-columns:repeat(2,1fr);gap:8px;margin-top:-30px}
+  .stat{flex-direction:column;align-items:flex-start;gap:8px;padding:12px}
+  .stat b{font-size:22px} .stat span{font-size:11px;line-height:1.2;display:block;margin-top:2px}
+  input[type=text]{font-size:16px}
+  .hero{padding-bottom:70px} .fact{flex:1 1 90px}
+  .row{grid-template-columns:28px 1fr 36px}
+  .board .cloth{padding:20px 14px}
+}
+</style>
+</head>
+<body>
+<!-- Netlify Forms: every sign-up is also recorded in the Netlify dashboard (Forms tab) -->
+<form name="signup" data-netlify="true" hidden>
+  <input name="name"><input name="items">
+</form>
+<header class="hero">
+  <div class="wrap">
+    <nav>
+      <div class="brand"><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z"/></svg>Church Christmas Gathering</div>
+      <a class="pill-link" href="#guests">See who's coming</a>
+    </nav>
+    <div class="hero-grid">
+      <div>
+        <span class="tag">You're invited · Church fellowship</span>
+        <h1>Let's gather<br>for Christmas</h1>
+        <p class="lede">Come celebrate the birth of Jesus with your church family — an evening of fellowship, a shared meal and Christmas joy. Add your name and what you can bring so there's enough for everyone at the table.</p>
+        <div class="facts">
+          <div class="fact"><small>Date</small><b>Sat, Dec 19</b></div>
+          <div class="fact"><small>Time</small><b>4:00 PM</b></div>
+          <div class="fact"><small>Where</small><b>Šeparjeva pot 13, 1291 Škofljica</b></div>
+        </div>
+      </div>
+      <form class="form" id="form" autocomplete="off">
+        <h2>Count me in</h2>
+        <p class="sub">Check the table below to see what's already covered.</p>
+        <label for="name">Your name</label>
+        <input type="text" id="name" maxlength="60" placeholder="e.g. Ana Novak" required>
+        <div class="lbl">What are you bringing? <span>(optional)</span></div>
+        <div class="kinds" id="kinds">
+          <button type="button" class="kind" data-cat="food" style="--c:var(--food)" aria-pressed="true"><i></i>Food</button>
+          <button type="button" class="kind" data-cat="sweets" style="--c:var(--sweets)" aria-pressed="false"><i></i>Sweets</button>
+          <button type="button" class="kind" data-cat="drinks" style="--c:var(--drinks)" aria-pressed="false"><i></i>Drinks</button>
+          <button type="button" class="kind" data-cat="supplies" style="--c:var(--supplies)" aria-pressed="false"><i></i>Supplies</button>
+        </div>
+        <div class="addrow">
+          <input type="text" id="dish" maxlength="80" placeholder="e.g. Potato salad, sarma">
+          <button type="button" class="addbtn" id="addItem">+ Add</button>
+        </div>
+        <div class="pending" id="pending"></div>
+        <p class="hint">Add each item one by one, then press “I'm coming”. Nothing yet? You can still sign up.</p>
+        <button class="go" id="go" type="submit">I'm coming — add me &nbsp;→</button>
+        <p class="err" id="err" role="alert"></p>
+      </form>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="stats">
+    <div class="stat"><div class="ic" style="background:#e1efe8">👥</div><div><b id="s1">0</b><span>guests coming</span></div></div>
+    <div class="stat"><div class="ic" style="background:#f8dcd8">🍽️</div><div><b id="s2">0</b><span>items on the table</span></div></div>
+  </div>
+
+  <section id="guests">
+    <div class="eyebrow">The guest list</div>
+    <h2 class="title">Who's coming</h2>
+    <div class="table" id="table"></div>
+    <button type="button" class="dl" id="dl">⬇ Download list (CSV)</button>
+  </section>
+
+  <section id="menu">
+    <div class="eyebrow">The table</div>
+    <h2 class="title">On the table</h2>
+    <p id="menuSub" style="color:var(--muted);font-size:14px;margin:-12px 0 18px"></p>
+    <div class="board"><div class="in"><div class="cloth" id="cloth"></div></div></div>
+  </section>
+
+  <footer>
+    <span>See you on December 19 — Merry Christmas! 🎄</span>
+  </footer>
+</main>
+
+<script>
+const CATS = {food:"Food", sweets:"Sweets", drinks:"Drinks", supplies:"Supplies"};
+const HINTS = {food:"e.g. Potato salad, sarma", sweets:"e.g. Potica, gingerbread cookies", drinks:"e.g. Juice, tea", supplies:"e.g. Plastic cups, plates, spoons"};
+const API = "/api/guests", LS = "xmas-guests";
+let guests = [], useLocal = false, cat = "food", pending = [];
+const OWNER = (() => { try { let t = localStorage.getItem("xmas-owner"); if (!t) { t = (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random()); localStorage.setItem("xmas-owner", t); } return t; } catch { return "tmp-" + Math.random(); } })();
+const $ = id => document.getElementById(id);
+
+const local = {
+  get: () => { try { return JSON.parse(localStorage.getItem(LS)) || []; } catch { return []; } },
+  set: l => { try { localStorage.setItem(LS, JSON.stringify(l)); } catch {} }
+};
+async function api(method, url = API, body) {
+  const r = await fetch(url, {method, headers:{"content-type":"application/json","x-owner":OWNER}, body: body && JSON.stringify(body)});
+  if (!r.ok || !(r.headers.get("content-type")||"").includes("json")) throw new Error("api");
+  return r.json();
+}
+async function load() {
+  try { guests = await api("GET"); useLocal = false; }
+  catch { useLocal = true; guests = local.get(); }
+  render();
+}
+async function add(g) {
+  if (!useLocal) { try { guests = await api("POST", API, g); return; } catch { useLocal = true; guests = local.get(); } }
+  guests.push({...g, id: Date.now() + "" + Math.random(), owner: OWNER}); local.set(guests);
+}
+async function remove(id) {
+  if (!useLocal) { try { guests = await api("DELETE", API + "?id=" + encodeURIComponent(id)); return; } catch { useLocal = true; guests = local.get(); } }
+  guests = guests.filter(g => g.id !== id); local.set(guests);
+}
+
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+const legacyCat = c => ({cups:"supplies", plates:"supplies", spoons:"supplies"}[c] || (CATS[c] ? c : "food"));
+function itemsOf(g) {
+  if (Array.isArray(g.items)) return g.items.map(i => typeof i === "string" ? {cat: legacyCat(i.toLowerCase().replace(/^plastic /,"")), text: i} : i);
+  return g.dish ? [{cat: legacyCat(g.cat), text: g.dish}] : [];
+}
+
+function render() {
+  let total = 0;
+  $("s1").textContent = guests.length;
+  const t = $("table"); t.replaceChildren();
+  const head = el("div", "row head");
+  head.append(el("span", "", "#"), el("span", "", "Name"), el("span"));
+  t.append(head);
+  if (!guests.length) t.append(el("div", "empty", "No one yet — be the first to sign up! 🎄"));
+  const byCat = {food:[], sweets:[], drinks:[], supplies:[]};
+  guests.forEach((g, i) => {
+    const r = el("div", "row");
+    let x;
+    if (g.mine || g.owner === OWNER) {
+      x = el("button", "x", "✕"); x.setAttribute("aria-label", "Remove " + g.name);
+      x.onclick = async () => { if (confirm("Remove " + g.name + " from the list?")) { await remove(g.id); render(); } };
+    } else x = el("span");
+    r.append(el("span", "n", i + 1), el("span", "nm", g.name), x);
+    t.append(r);
+    itemsOf(g).forEach(it => { total++; (byCat[CATS[it.cat] ? it.cat : "food"]).push({text: it.text, from: g.name}); });
+  });
+  $("s2").textContent = total;
+  $("menuSub").textContent = total ? `${total} item${total===1?"":"s"} so far.` : "Nothing yet — add the first item!";
+  const c = $("cloth"); c.replaceChildren();
+  Object.keys(CATS).forEach(k => {
+    const items = byCat[k];
+    const box = el("div", "cat"); box.style.setProperty("--c", `var(--${k})`);
+    const h = el("h3"); h.append(el("i"), CATS[k] + " ", el("small", "", `${items.length} ${items.length===1?"item":"items"}`));
+    const plates = el("div", "plates");
+    if (!items.length) plates.append(el("div", "none", "Nothing here yet"));
+    items.forEach(it => { const d = el("div", "dish"); d.append(el("div", "plate", it.text), el("small", "", "from " + it.from)); plates.append(d); });
+    box.append(h, plates); c.append(box);
+  });
+}
+
+function renderPending() {
+  const box = $("pending"); box.replaceChildren();
+  pending.forEach((it, i) => {
+    const chip = el("span", "chip"); chip.style.setProperty("--c", `var(--${it.cat})`);
+    const rm = el("button", "", "✕"); rm.type = "button"; rm.setAttribute("aria-label", "Remove " + it.text);
+    rm.onclick = () => { pending.splice(i, 1); renderPending(); };
+    chip.append(el("i"), it.text, rm); box.append(chip);
+  });
+}
+function addPending() {
+  const v = $("dish").value.trim();
+  if (!v) return false;
+  pending.push({cat, text: v}); $("dish").value = ""; renderPending(); $("dish").focus();
+  return true;
+}
+$("kinds").onclick = e => {
+  const b = e.target.closest(".kind"); if (!b) return;
+  cat = b.dataset.cat;
+  document.querySelectorAll(".kind").forEach(k => k.setAttribute("aria-pressed", k === b));
+  $("dish").placeholder = HINTS[cat];
+};
+$("addItem").onclick = addPending;
+$("dish").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); addPending(); } };
+$("form").onsubmit = async e => {
+  e.preventDefault();
+  const name = $("name").value.trim();
+  if (!name) { $("err").textContent = "Please enter your name."; return; }
+  addPending(); // include anything typed but not yet added
+  $("err").textContent = ""; $("go").disabled = true;
+  const sent = pending.slice();
+  await add({name, items: pending});
+  record(name, sent);
+  $("go").disabled = false; $("form").reset(); pending = []; renderPending();
+  render(); $("guests").scrollIntoView();
+};
+// copy of each sign-up goes to Netlify Forms (visible in the Netlify dashboard); failures are ignored
+function record(name, items) {
+  try {
+    const body = new URLSearchParams({"form-name": "signup", name, items: items.map(i => (CATS[i.cat] || i.cat) + ": " + i.text).join("; ")});
+    fetch("/", {method: "POST", headers: {"content-type": "application/x-www-form-urlencoded"}, body}).catch(() => {});
+  } catch {}
+}
+$("dl").onclick = () => {
+  const q = v => '"' + String(v).replace(/"/g, '""') + '"';
+  const rows = [["Name", "Category", "Item"]];
+  guests.forEach(g => { const its = itemsOf(g); if (!its.length) rows.push([g.name, "", ""]); its.forEach(it => rows.push([g.name, CATS[it.cat] || "Food", it.text])); });
+  const blob = new Blob(["\ufeff" + rows.map(r => r.map(q).join(",")).join("\r\n")], {type: "text/csv;charset=utf-8"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "christmas-gathering-list.csv";
+  document.body.append(a); a.click(); a.remove();
+};
+load();
+</script>
+</body>
+</html>

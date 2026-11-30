@@ -4,7 +4,7 @@ export const config = { path: "/api/guests" };
 
 // Fixed password for "Download list". Change it here (or set ADMIN_PASSWORD in Netlify).
 const DOWNLOAD_PASSWORD = "Church2026Xmas";
-const CATS = ["food", "sweets", "drinks", "supplies"];
+const CATS = ["hot", "salad", "sweets", "drinks"];
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
     status,

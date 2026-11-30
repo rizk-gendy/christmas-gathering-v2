@@ -13,7 +13,7 @@
 :root{
   --green:#1b3d2f; --green-2:#264d3c; --cream:#f6f1ea; --card:#fff; --red:#b23a2e;
   --gold:#d9a93a; --ink:#1d2b24; --muted:#6b6f68; --line:#e8e1d6;
-  --food:#1f5c46; --sweets:#b23a2e; --drinks:#c9a227; --supplies:#2f6f9f;
+  --hot:#b4531f; --salad:#1f5c46; --food:#1f5c46; --sweets:#b23a2e; --drinks:#c9a227; --supplies:#2f6f9f;
   --serif:'Fraunces',Georgia,serif; --sans:'Inter',system-ui,sans-serif;
 }
 *{box-sizing:border-box;margin:0}
@@ -86,7 +86,7 @@ h2.title{font-family:var(--serif);color:var(--green);font-size:30px;margin:4px 0
 .b-supplies{background:#dcebf6;color:#2f6f9f}
 .cnt{font-weight:600}
 .what div{margin:2px 0}
-.b-food{background:#e1efe8;color:var(--food)} .b-sweets{background:#f8dcd8;color:var(--sweets)} .b-drinks{background:#f8ecc4;color:#8a6d10}
+.b-hot{background:#f8e2d3;color:#8a3510} .b-salad{background:#e1efe8;color:var(--salad)} .b-food{background:#e1efe8;color:var(--food)} .b-sweets{background:#f8dcd8;color:var(--sweets)} .b-drinks{background:#f8ecc4;color:#8a6d10}
 .deciding{color:#8a6d10}
 .x{width:30px;height:30px;border:1px solid var(--line);background:#fff;border-radius:8px;cursor:pointer;color:var(--muted)}
 .x:hover{background:#fbeceb;color:var(--red)}
@@ -154,10 +154,10 @@ footer{margin-top:50px;border-top:1px solid var(--line);padding:22px 0 50px;disp
         <input type="text" id="with" maxlength="100" placeholder="e.g. My wife Maria and kids Luka & Ana">
         <div class="lbl">What are you bringing? <span>(optional)</span></div>
         <div class="kinds" id="kinds">
-          <button type="button" class="kind" data-cat="food" style="--c:var(--food)" aria-pressed="true"><i></i>Food</button>
+          <button type="button" class="kind" data-cat="hot" style="--c:var(--hot)" aria-pressed="true"><i></i>Hot food</button>
+          <button type="button" class="kind" data-cat="salad" style="--c:var(--salad)" aria-pressed="false"><i></i>Salad</button>
           <button type="button" class="kind" data-cat="sweets" style="--c:var(--sweets)" aria-pressed="false"><i></i>Sweets</button>
           <button type="button" class="kind" data-cat="drinks" style="--c:var(--drinks)" aria-pressed="false"><i></i>Drinks</button>
-          <button type="button" class="kind" data-cat="supplies" style="--c:var(--supplies)" aria-pressed="false"><i></i>Supplies</button>
         </div>
         <div class="addrow">
           <input type="text" id="dish" maxlength="80" placeholder="e.g. Potato salad, sarma">
@@ -199,10 +199,13 @@ footer{margin-top:50px;border-top:1px solid var(--line);padding:22px 0 50px;disp
 </main>
 
 <script>
-const CATS = {food:"Food", sweets:"Sweets", drinks:"Drinks", supplies:"Supplies"};
-const HINTS = {food:"e.g. Potato salad, sarma", sweets:"e.g. Potica, gingerbread cookies", drinks:"e.g. Juice, tea", supplies:"e.g. Plastic cups, plates, spoons"};
+const CATS = {hot:"Hot food", salad:"Salad", sweets:"Sweets", drinks:"Drinks"};
+// Older entries may still use these; shown in the guest list but not as table sections.
+const OLD_CATS = {food:"Food", supplies:"Supplies"};
+const catLabel = c => CATS[c] || OLD_CATS[c] || "Food";
+const HINTS = {hot:"e.g. Sarma, roast potatoes, goulash", salad:"e.g. Potato salad, green salad", sweets:"e.g. Potica, gingerbread cookies", drinks:"e.g. Juice, tea"};
 const API = "/api/guests", LS = "xmas-guests";
-let guests = [], useLocal = false, cat = "food", pending = [];
+let guests = [], useLocal = false, cat = "hot", pending = [];
 const OWNER = (() => { try { let t = localStorage.getItem("xmas-owner"); if (!t) { t = (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random()); localStorage.setItem("xmas-owner", t); } return t; } catch { return "tmp-" + Math.random(); } })();
 const $ = id => document.getElementById(id);
 
@@ -230,9 +233,9 @@ async function remove(id) {
 }
 
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-const legacyCat = c => ({cups:"supplies", plates:"supplies", spoons:"supplies"}[c] || (CATS[c] ? c : "food"));
+const legacyCat = c => ({cups:"supplies", plates:"supplies", spoons:"supplies"}[c] || (CATS[c] || OLD_CATS[c] ? c : "food"));
 function itemsOf(g) {
-  if (Array.isArray(g.items)) return g.items.map(i => typeof i === "string" ? {cat: legacyCat(i.toLowerCase().replace(/^plastic /,"")), text: i} : i);
+  if (Array.isArray(g.items)) return g.items.map(i => typeof i === "string" ? {cat: legacyCat(i.toLowerCase().replace(/^plastic /,"")), text: i} : {...i, cat: legacyCat(i.cat)});
   return g.dish ? [{cat: legacyCat(g.cat), text: g.dish}] : [];
 }
 
@@ -245,7 +248,7 @@ function render() {
   head.append(el("span", "", "#"), el("span", "", "Name"), el("span", "cnt", "People"), el("span", "what", "Bringing"), el("span"));
   t.append(head);
   if (!guests.length) t.append(el("div", "empty", "No one yet — be the first to sign up! 🎄"));
-  const byCat = {food:[], sweets:[], drinks:[], supplies:[]};
+  const byCat = {hot:[], salad:[], sweets:[], drinks:[]};
   guests.forEach((g, i) => {
     const r = el("div", "row");
     let x;
@@ -259,10 +262,16 @@ function render() {
     const what = el("span", "what");
     const its = itemsOf(g);
     if (!its.length) what.append(el("span", "", "—"));
-    its.forEach(it => { const d = el("div"); d.append(it.text + " ", el("span", "badge b-" + (CATS[it.cat] ? it.cat : "food"), CATS[it.cat] || "Food")); what.append(d); });
+    its.forEach(it => { const d = el("div"); d.append(it.text + " ", el("span", "badge b-" + (CATS[it.cat] || OLD_CATS[it.cat] ? it.cat : "food"), catLabel(it.cat))); what.append(d); });
     r.append(el("span", "n", i + 1), nm, cnt, what, x);
     t.append(r);
-    itemsOf(g).forEach(it => { total++; (byCat[CATS[it.cat] ? it.cat : "food"]).push({text: it.text, from: g.name}); });
+    // Old "Food" goes under Hot food (or Salad if it says salad); old "Supplies" is not shown on the table.
+    itemsOf(g).forEach(it => {
+      let k = it.cat;
+      if (k === "food") k = /salad|solat/i.test(it.text) ? "salad" : "hot";
+      if (!byCat[k]) return;
+      total++; byCat[k].push({text: it.text, from: g.name});
+    });
   });
   $("s2").textContent = total;
   $("menuSub").textContent = total ? `${total} item${total===1?"":"s"} so far.` : "Nothing yet — add the first item!";
@@ -316,7 +325,7 @@ $("form").onsubmit = async e => {
 // copy of each sign-up goes to Netlify Forms (visible in the Netlify dashboard); failures are ignored
 function record(name, items, companions, count) {
   try {
-    const body = new URLSearchParams({"form-name": "signup", name, count: String(count), companions, items: items.map(i => (CATS[i.cat] || i.cat) + ": " + i.text).join("; ")});
+    const body = new URLSearchParams({"form-name": "signup", name, count: String(count), companions, items: items.map(i => catLabel(i.cat) + ": " + i.text).join("; ")});
     fetch("/", {method: "POST", headers: {"content-type": "application/x-www-form-urlencoded"}, body}).catch(() => {});
   } catch {}
 }
@@ -340,7 +349,7 @@ $("dl").onclick = async () => {
   } catch { alert("Could not check the password. Try again."); return; }
   const q = v => '"' + String(v).replace(/"/g, '""') + '"';
   const rows = [["Name", "People", "Coming with", "Category", "Item"]];
-  guests.forEach(g => { const its = itemsOf(g); if (!its.length) rows.push([g.name, g.count || 1, g.companions || "", "", ""]); its.forEach(it => rows.push([g.name, g.count || 1, g.companions || "", CATS[it.cat] || "Food", it.text])); });
+  guests.forEach(g => { const its = itemsOf(g); if (!its.length) rows.push([g.name, g.count || 1, g.companions || "", "", ""]); its.forEach(it => rows.push([g.name, g.count || 1, g.companions || "", catLabel(it.cat), it.text])); });
   const blob = new Blob(["\ufeff" + rows.map(r => r.map(q).join(",")).join("\r\n")], {type: "text/csv;charset=utf-8"});
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "christmas-gathering-list.csv";
   document.body.append(a); a.click(); a.remove();
